@@ -219,6 +219,8 @@ details.orig p{margin:8px 0 0;background:var(--bg);border-radius:10px;padding:10
 .mate .meta{font-size:12.5px;color:var(--muted)}
 .mate .pct{font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1}
 .mate.me{background:var(--accent-soft)}
+.mate[data-mate]{cursor:pointer}
+.mate .split{font-size:13px;font-weight:600;color:var(--accent)}
 .mate.me .pos{color:var(--accent)}
 .anon{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:22px 18px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .anon h3{font-family:var(--f-display);font-size:24px}
@@ -253,7 +255,7 @@ const START = new Date(2026, 9, 26);
 const RACE = new Date(2027, 2, 14);
 const TOTAL_DAYS = 140;
 const LS_KEY = 'mmzgz-estado-v1';
-const ACT_TYPES = ['Gimnasio','Gimnasio en casa','Bici','Natación','Caminar','Estiramientos / movilidad','Otra'];
+const ACT_TYPES = ['Correr','Gimnasio','Gimnasio en casa','Bici','Natación','Caminar','Estiramientos / movilidad','Otra'];
 const ICON_OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const ICON_SKIP = '<svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>';
 
@@ -279,7 +281,7 @@ function defaultState(){ return {name:'', weekPlan:{}, logs:{}, extras:[], updat
 function normalize(s){ s = Object.assign(defaultState(), s); s.share = Object.assign(defaultState().share, s.share || {}); s.extras = (s.extras || []).map(e => Object.assign({status:'done'}, e)); return s; }
 let state = defaultState();
 try { const raw = localStorage.getItem(LS_KEY); if (raw) state = normalize(JSON.parse(raw)); } catch(e) {}
-const APP_VERSION = '1.3';
+const APP_VERSION = '1.4';
 
 function persistLocal(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e) {} }
 function save(){
@@ -362,16 +364,27 @@ function effective(l, s){
   return {km:e.km, secs:e.secs, estKm:true, estSecs:true};
 }
 
+/* km de las carreras apuntadas en «+ Actividad» (completadas) */
+function extraKm(){ return state.extras.reduce((a, e) => a + (e.status === 'done' && e.type === 'Correr' ? (+e.km || 0) : 0), 0); }
+/* El % del plan cuenta completadas + saltadas; los km, solo lo corrido (plan + carreras extra) */
 function progress(){
-  let total = 0, done = 0, km = 0;
-  for (let n = 1; n <= 20; n++) sessionsOf(n).forEach(s => { total++; const l = logOf(n, s); if (l && l.status === 'done'){ done++; km += effective(l, s).km; } });
-  return {pct: total ? Math.round(done / total * 1000) / 10 : 0, done, km: Math.round(km * 10) / 10};
+  let total = 0, done = 0, skipped = 0, km = 0;
+  for (let n = 1; n <= 20; n++) sessionsOf(n).forEach(s => { total++; const l = logOf(n, s); if (l && l.status === 'done'){ done++; km += effective(l, s).km; } else if (l && l.status === 'skipped') skipped++; });
+  km += extraKm();
+  const r = x => total ? Math.round(x / total * 1000) / 10 : 0;
+  return {pct: r(done + skipped), pctDone: r(done), pctSkip: r(skipped), done, skipped, km: Math.round(km * 10) / 10};
 }
 async function pushShare(){
   await ensureSession();
   const p = progress();
-  await sbFetch('/rest/v1/grupeta?on_conflict=user_id', {method:'POST', headers:Object.assign(auth(), {Prefer:'resolution=merge-duplicates,return=minimal'}),
-    body:JSON.stringify({user_id:state.share.uid, nombre:state.name.slice(0, 30), porcentaje:p.pct, sesiones:p.done, km:p.km, actualizado:new Date().toISOString()})});
+  const row = {user_id:state.share.uid, nombre:state.name.slice(0, 30), porcentaje:p.pct, sesiones:p.done, saltadas:p.skipped, km:p.km, actualizado:new Date().toISOString()};
+  const send = r => sbFetch('/rest/v1/grupeta?on_conflict=user_id', {method:'POST', headers:Object.assign(auth(), {Prefer:'resolution=merge-duplicates,return=minimal'}), body:JSON.stringify(r)});
+  if (sb.noSkipCol){ delete row.saltadas; return send(row); }
+  try { await send(row); }
+  catch(e){
+    /* Si la casilla «saltadas» aún no existe en Supabase, se envía sin ella y no falla */
+    if (/saltadas/i.test(e.message)){ sb.noSkipCol = true; delete row.saltadas; await send(row); } else throw e;
+  }
 }
 function scheduleSync(){ clearTimeout(sb.syncTimer); sb.syncTimer = setTimeout(syncNow, 800); }
 async function syncNow(){
@@ -387,7 +400,7 @@ async function loadCrew(){
   sb.loading = true; sb.crewErr = '';
   try {
     await ensureSession();
-    sb.crew = await sbFetch('/rest/v1/grupeta?select=user_id,nombre,porcentaje,sesiones,km,actualizado&order=porcentaje.desc,km.desc', {headers:auth()});
+    sb.crew = await sbFetch('/rest/v1/grupeta?select=*&order=porcentaje.desc,km.desc', {headers:auth()});
   } catch(e){ identityLost(e); sb.crewErr = navigator.onLine ? 'No se ha podido cargar la Grupeta. Inténtalo en un rato.' : 'Sin conexión. Conéctate para ver los avances de la Grupeta.'; }
   sb.loading = false;
   if (tab === 'grupeta') render();
@@ -514,7 +527,7 @@ function extraRow(e){
   const done = e.status === 'done';
   return `<div class="srow extra-row" data-extra="${e.id}" role="button" tabindex="0">
     <span class="stripe"></span>
-    <span class="s-main"><span class="s-day">${fmtShort(e.date)}</span><span class="s-title">${esc(e.type)}</span>${e.mins ? `<span class="s-sub">${e.mins} min</span>` : ''}</span>
+    <span class="s-main"><span class="s-day">${fmtShort(e.date)}</span><span class="s-title">${esc(e.type)}</span>${e.km || e.mins ? `<span class="s-sub">${[e.km ? n2(e.km) + ' km' : '', e.mins ? e.mins + ' min' : ''].filter(Boolean).join(' · ')}</span>` : ''}</span>
     <button class="state ${done ? 'ok' : ''}" data-xtoggle="${e.id}" aria-label="${done ? 'Marcar como pendiente' : 'Marcar como completada'}">${done ? ICON_OK : ''}</button>
   </div>`;
 }
@@ -567,7 +580,7 @@ function viewPlan(){
   let km = 0, done = 0;
   range(1, 20).forEach(n => sessionsOf(n).forEach(s => { const l = logOf(n, s); if (l && l.status === 'done'){ done++; km += effective(l, s).km; } }));
   return header() + `
-    <div class="totals"><span><b class="num">${n2(Math.round(km * 10) / 10)}</b>km</span><span><b class="num">${done}</b>completadas</span></div>
+    <div class="totals"><span><b class="num">${n2(Math.round((km + extraKm()) * 10) / 10)}</b>km</span><span><b class="num">${done}</b>completadas</span></div>
     ` + PLAN.phases.map(ph => `
     <section class="month">
       <div class="month-h"><span class="m">MES ${ph.month}</span><span class="n">${esc(ph.name)}</span></div>
@@ -611,7 +624,7 @@ function viewDorsal(){
 }
 
 /* ---------- Pestaña Grupeta ---------- */
-const SHARE_NOTE = 'Mientras compartes, tu nombre, el % del plan completado, tus sesiones completadas y tus km se actualizan cada vez que tienes conexión. El RPE, los tiempos, las notas y las actividades extra no salen de tu móvil.';
+const SHARE_NOTE = 'Mientras compartes, tu nombre, el % del plan (sesiones completadas y saltadas) y tus km, incluidas las carreras fuera del plan, se actualizan cada vez que tienes conexión. El RPE, los tiempos, las notas y el detalle de tus actividades no salen de tu móvil.';
 function ago(iso){
   const m = Math.round((Date.now() - new Date(iso)) / 60000);
   if (m < 2) return 'ahora'; if (m < 60) return 'hace ' + m + ' min';
@@ -631,10 +644,11 @@ function viewGrupeta(){
   let list;
   if (sb.crew && sb.crew.length){
     list = `<div class="crew">${sb.crew.map((m, i) => { const me = m.user_id === state.share.uid; return `
-      <div class="mate ${me ? 'me' : ''}"><span class="pos">${i + 1}</span>
+      <div class="mate ${me ? 'me' : ''}" data-mate="${esc(m.user_id)}" role="button" tabindex="0" aria-expanded="${sb.openMate === m.user_id}"><span class="pos">${i + 1}</span>
         <div class="who"><span class="nm">${esc(m.nombre)}${me ? '<span class="chip">Tú</span>' : ''}</span>
           <div class="bar"><span style="width:${Math.min(100, +m.porcentaje)}%"></span></div>
-          <span class="meta">${m.sesiones} completadas · ${n2(Math.round(+m.km * 10) / 10)} km · ${ago(m.actualizado)}</span></div>
+          <span class="meta">${m.sesiones} completadas · ${n2(Math.round(+m.km * 10) / 10)} km · ${ago(m.actualizado)}</span>
+          ${sb.openMate === m.user_id ? `<span class="split">${splitText(m)}</span>` : ''}</div>
         <span class="pct num">${n2(Math.round(+m.porcentaje))}%</span></div>`; }).join('')}</div>`;
   } else if (sb.crewErr){ list = `<div class="empty">${esc(sb.crewErr)}</div>`; }
   else { list = `<div class="empty">${sb.loading || !sb.crew ? 'Cargando la grupeta…' : 'Aún no hay nadie más compartiendo.'}</div>`; }
@@ -647,7 +661,18 @@ function viewGrupeta(){
       <div><button class="btn danger small" id="shareOff">${sb.offArmed ? 'Pulsa otra vez: se borrarán tus datos de la Grupeta' : 'Volver al modo anónimo'}</button></div>
     </section>`;
 }
+/* Desglose del %: qué parte es completada y qué parte saltada */
+function splitText(m){
+  const pct = +m.porcentaje || 0, d = +m.sesiones || 0, s = m.saltadas == null ? null : +m.saltadas;
+  if (s == null) return `${n2(Math.round(pct))} % completado`;  /* app sin actualizar: su % solo cuenta completadas */
+  const pd = d + s ? pct * d / (d + s) : 0, ps = pct - pd;
+  return `${n2(Math.round(pd))} % completado · ${n2(Math.round(ps))} % saltado`;
+}
 function bindGrupeta(){
+  document.querySelectorAll('[data-mate]').forEach(el => {
+    const tog = () => { sb.openMate = sb.openMate === el.dataset.mate ? null : el.dataset.mate; render(); };
+    el.onclick = tog; el.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); tog(); } };
+  });
   const on = document.getElementById('shareOn');
   if (on) on.onclick = () => { on.disabled = true; startSharing(); };
   const fr = document.getElementById('shareFresh');
@@ -668,7 +693,7 @@ function askShare(){
     <div class="sheet-h"><div><div class="label">Novedad</div><h2>¿Te unes a la Grupeta?</h2></div></div>
     <div class="share-q">
       <p style="margin:0">Puedes compartir tus avances con el resto de personas que usan Coach Gon y ver los suyos en la nueva pestaña Grupeta.</p>
-      <ul><li>Se comparte: tu nombre, el % del plan, sesiones completadas y km.</li><li>No se comparte: RPE, tiempos, notas ni actividades extra.</li><li>Tus registros no cambian, compartas o no.</li><li>Puedes cambiar de opinión cuando quieras desde la pestaña Grupeta.</li></ul>
+      <ul><li>Se comparte: tu nombre, el % del plan, sesiones completadas y km.</li><li>No se comparte: RPE, tiempos, notas ni el detalle de tus actividades.</li><li>Tus registros no cambian, compartas o no.</li><li>Puedes cambiar de opinión cuando quieras desde la pestaña Grupeta.</li></ul>
       <div class="actions"><button class="btn ghost" id="qAnon">Seguir anónimo</button><button class="btn primary" id="qShare">Compartir</button></div>
     </div>`, () => {
       document.getElementById('qAnon').onclick = () => { state.share.asked = true; persistLocal(); closeSheet(); toast('Sigues en modo anónimo'); };
@@ -839,10 +864,34 @@ function openLog(n, s, prefillSecs){
       const rec = {status, date:$('lgDate').value || isoOf(today()), notes:$('lgNotes').value.trim()};
       if (status === 'done'){ if (km) rec.km = Math.round(km * 100) / 100; if (t) rec.secs = t; const r = +$('lgRpe').value; if (r) rec.rpe = r; }
       state.logs[k] = rec; save(); closeSheet(); toast(status === 'done' ? '¡Sesión completada!' : 'Sesión saltada');
+      if (status === 'done') offerBackfill(n, s.day);
     };
     if ($('lgDel')) $('lgDel').onclick = e => { const b = e.currentTarget; if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = 'Pulsa otra vez para borrar'; return; } delete state.logs[k]; save(); closeSheet(); toast('Registro borrado'); };
   });
 }
+/* ---------- Empezar tarde: marcar como saltadas las sesiones anteriores vacías ----------
+   Solo toca sesiones sin ningún registro; nunca cambia una completada o saltada. */
+function emptyBefore(n, day){
+  const out = [];
+  for (let w = 1; w <= n; w++) sessionsOf(w).forEach(s => { if ((w < n || s.day < day) && !logOf(w, s)) out.push({w, s}); });
+  return out;
+}
+function offerBackfill(n, day){
+  if (state.backfillDeclined) return;
+  const empty = emptyBefore(n, day);
+  if (!empty.length) return;
+  showSheet(`
+    <div class="sheet-h"><div><div class="label">Semana ${n}</div><h2>¿Marco las anteriores como saltadas?</h2></div></div>
+    <p style="margin:0">Hay ${empty.length} ${empty.length === 1 ? 'sesión anterior' : 'sesiones anteriores'} sin registrar. Si las marco como saltadas, tu % del plan reflejará que vas por la semana ${n}. No cambia ninguna sesión que ya tengas registrada ni suma kilómetros.</p>
+    <div class="actions"><button class="btn ghost" id="bfNo">Dejarlas así</button><button class="btn primary" id="bfYes">Marcar como saltadas</button></div>`, () => {
+      document.getElementById('bfNo').onclick = () => { state.backfillDeclined = true; save(); closeSheet(); };
+      document.getElementById('bfYes').onclick = () => {
+        emptyBefore(n, day).forEach(({w, s}) => { const k = key(w, planFor(w), s.day); if (!state.logs[k]) state.logs[k] = {status:'skipped', date:W(w).start, notes:'', auto:true}; });
+        save(); closeSheet(); toast(empty.length + (empty.length === 1 ? ' sesión marcada' : ' sesiones marcadas') + ' como saltadas');
+      };
+    });
+}
+
 function openExtra(id){
   const isNew = id === 'new';
   const e = isNew ? {id:'a' + Date.now(), type:'Gimnasio', date:isoOf(today()), mins:'', rpe:0, notes:'', status:'pending'} : state.extras.find(x => x.id === id);
@@ -855,6 +904,7 @@ function openExtra(id){
     <div class="field"><label for="exType">Tipo</label><select class="input" id="exType">${ACT_TYPES.map(t => `<option ${t === e.type ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     <div class="row2"><div class="field"><label for="exDate">Fecha</label><input class="input" type="date" id="exDate" value="${e.date}"></div>
       <div class="field"><label for="exMins">Duración (min)</label><input class="input num" id="exMins" inputmode="numeric" value="${e.mins || ''}"></div></div>
+    <div class="field" id="exKmField" ${e.type === 'Correr' ? '' : 'hidden'}><label for="exKm">Distancia (km)</label><input class="input num" id="exKm" inputmode="decimal" placeholder="ej. 6,5" value="${e.km ? n2(e.km) : ''}"></div>
     <div class="field"><label for="exRpe">Esfuerzo (RPE): <span class="rpe-out" id="exRpeOut">${e.rpe || '–'}</span></label><input type="range" id="exRpe" min="0" max="10" value="${e.rpe || 0}"></div>
     <div class="field"><label for="exNotes">Notas</label><textarea class="input" id="exNotes" placeholder="Pierna, core, rutina en casa…">${esc(e.notes || '')}</textarea></div>
     <div class="actions">${isNew ? '' : '<button class="btn danger" id="exDel">Borrar</button>'}<button class="btn primary" id="exSave">Guardar</button></div>
@@ -864,8 +914,10 @@ function openExtra(id){
     const setSt = st => { status = st; $('exDone').setAttribute('aria-pressed', st === 'done'); $('exPend').setAttribute('aria-pressed', st !== 'done'); };
     $('exDone').onclick = () => setSt('done'); $('exPend').onclick = () => setSt('pending');
     $('exRpe').addEventListener('input', ev => $('exRpeOut').textContent = +ev.target.value || '–');
+    $('exType').addEventListener('change', () => { $('exKmField').hidden = $('exType').value !== 'Correr'; });
     $('exSave').onclick = () => {
       const rec = {id:e.id, status, type:$('exType').value, date:$('exDate').value || isoOf(today()), mins:+$('exMins').value || 0, rpe:+$('exRpe').value || 0, notes:$('exNotes').value.trim()};
+      if (rec.type === 'Correr'){ const km = parseFloat(($('exKm').value || '').replace(',', '.')) || 0; if (km) rec.km = Math.round(km * 100) / 100; }
       const i = state.extras.findIndex(x => x.id === e.id);
       if (i >= 0) state.extras[i] = rec; else state.extras.push(rec);
       save(); closeSheet(); toast('Actividad guardada');
