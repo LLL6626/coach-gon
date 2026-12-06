@@ -21,7 +21,11 @@
   "notes": [
    "Ritmos orientativos, estimados a partir de 10 km a 5:40/km.",
    "Dejar al menos 1 día sin correr entre sesiones cuando sea posible."
-  ]
+  ],
+  "id": "gon",
+  "name": "Plan Gon",
+  "summary": "20 semanas desde el 26 de octubre · 2 o 3 días por semana · ritmo objetivo 5:05–5:15 /km",
+  "legend_note": "RPE: esfuerzo percibido de 0 a 10. Ritmo objetivo de carrera 5:05–5:15 /km (1 h 47 – 1 h 51). Son ritmos orientativos; si un día no salen, guíate por el RPE."
  },
  "zones": {
   "rec": {

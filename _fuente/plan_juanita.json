@@ -1,0 +1,607 @@
+{
+ "meta": {
+  "id": "juanita",
+  "name": "Plan Juanita",
+  "title": "Plan Media Maratón ZGZ — Juanita",
+  "summary": "14 semanas desde el 7 de diciembre · una tirada larga por semana, además de tus series con el grupo · por sensaciones (RPE)",
+  "objective": "Terminar la carrera, sin morir, al mejor ritmo posible.",
+  "race": {
+   "name": "Media Maratón de Zaragoza",
+   "date": "2027-03-14",
+   "distance_km": 21.1
+  },
+  "start": "2026-12-07",
+  "weeks": 14,
+  "default_plan": "1d",
+  "day_label": "Extra",
+  "notes": [
+   "Como ya haces 2 días a la semana de series o intervalos, lo que te falta de entrenar son las tiradas largas. Este plan marca, semana a semana, el día extra de entrenamiento, a parte de los que haces con tu grupo. Apunta las series con el grupo en «+ Actividad → Correr».",
+   "Importante: las distancias y sensaciones son orientativas. Si la fatiga de los entrenamientos del martes/jueves se acumula, priorizar la recuperación y reducir la tirada del día extra un 20–30 %. Si se ha acumulado una fatiga excesiva, sustituirla por carrera-caminata suave. No compensar sesiones perdidas."
+  ]
+ },
+ "zones": {
+  "suave": {
+   "name": "Rodaje aeróbico fácil",
+   "pace": null,
+   "rpe": [
+    3,
+    4
+   ],
+   "feel": "Ritmo conversacional. Puede hablar en frases completas; respiración cómoda."
+  },
+  "largo": {
+   "name": "Tirada larga aeróbica",
+   "pace": null,
+   "rpe": [
+    4,
+    5
+   ],
+   "feel": "Cómodo y constante; sin perseguir un ritmo. Esfuerzo moderado y controlado; debe terminar con sensación de poder continuar."
+  },
+  "controlado": {
+   "name": "Tramo final controlado (solo cuando se indique)",
+   "pace": null,
+   "rpe": [
+    5,
+    6
+   ],
+   "feel": "Algo más vivo, sin llegar a jadear. Puede hablar en frases cortas; nunca esprintar ni forzar."
+  }
+ },
+ "rpe_scale": [
+  {
+   "range": [
+    3,
+    4
+   ],
+   "label": "Fácil"
+  },
+  {
+   "range": [
+    5,
+    6
+   ],
+   "label": "Moderado"
+  },
+  {
+   "range": [
+    7,
+    7
+   ],
+   "label": "Exigente"
+  },
+  {
+   "range": [
+    8,
+    8
+   ],
+   "label": "Muy exigente pero controlado"
+  },
+  {
+   "range": [
+    9,
+    10
+   ],
+   "label": "Evitar esfuerzos máximos"
+  }
+ ],
+ "phases": [
+  {
+   "month": 1,
+   "name": "Adaptación y base aeróbica",
+   "weeks": [
+    1,
+    4
+   ]
+  },
+  {
+   "month": 2,
+   "name": "Desarrollo aeróbico",
+   "weeks": [
+    5,
+    8
+   ]
+  },
+  {
+   "month": 3,
+   "name": "Resistencia específica",
+   "weeks": [
+    9,
+    12
+   ]
+  },
+  {
+   "month": 4,
+   "name": "Afinamiento",
+   "weeks": [
+    13,
+    14
+   ]
+  }
+ ],
+ "weeks": [
+  {
+   "n": 1,
+   "month": 1,
+   "start": "2026-12-07",
+   "end": "2026-12-13",
+   "tag": null,
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Tirada cómoda",
+      "text": "8km cómodos RPE 3-4 Ritmo conversacional",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": 8,
+         "unit": "km"
+        },
+        "zone": "suave",
+        "pace": null,
+        "rpe": [
+         3,
+         4
+        ],
+        "note": "Ritmo conversacional"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "month": 1,
+   "start": "2026-12-14",
+   "end": "2026-12-20",
+   "tag": null,
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Tirada cómoda",
+      "text": "10km cómodos RPE 4 Sin cambios de ritmo, regularidad",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": 10,
+         "unit": "km"
+        },
+        "zone": "largo",
+        "pace": null,
+        "rpe": [
+         4,
+         4
+        ],
+        "note": "Sin cambios de ritmo, regularidad"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "month": 1,
+   "start": "2026-12-21",
+   "end": "2026-12-27",
+   "tag": null,
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Tirada algo más intensa",
+      "text": "10km algo más intensos RPE 5",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": 10,
+         "unit": "km"
+        },
+        "zone": "largo",
+        "pace": null,
+        "rpe": [
+         5,
+         5
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "month": 1,
+   "start": "2026-12-28",
+   "end": "2027-01-03",
+   "tag": "descarga",
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Rodaje suave (descarga)",
+      "text": "6-7km suaves RPE 3-4 Semana de descarga",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": [
+          6,
+          7
+         ],
+         "unit": "km"
+        },
+        "zone": "suave",
+        "pace": null,
+        "rpe": [
+         3,
+         4
+        ],
+        "note": "Semana de descarga"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "month": 2,
+   "start": "2027-01-04",
+   "end": "2027-01-10",
+   "tag": null,
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Tirada cómoda",
+      "text": "10km cómodos RPE 4-5 Ritmo estable",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": 10,
+         "unit": "km"
+        },
+        "zone": "largo",
+        "pace": null,
+        "rpe": [
+         4,
+         5
+        ],
+        "note": "Ritmo estable"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "month": 2,
+   "start": "2027-01-11",
+   "end": "2027-01-17",
+   "tag": null,
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Tirada cómoda",
+      "text": "12km cómodos RPE 5-6 Si es necesario hacer pausas caminando",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": 12,
+         "unit": "km"
+        },
+        "zone": "largo",
+        "pace": null,
+        "rpe": [
+         5,
+         6
+        ],
+        "note": "Si es necesario, hacer pausas caminando"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "month": 2,
+   "start": "2027-01-18",
+   "end": "2027-01-24",
+   "tag": null,
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Tirada larga",
+      "text": "12km RPE 5-6 Intentar sin pausas",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": 12,
+         "unit": "km"
+        },
+        "zone": "largo",
+        "pace": null,
+        "rpe": [
+         5,
+         6
+        ],
+        "note": "Intentar sin pausas"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 8,
+   "month": 2,
+   "start": "2027-01-25",
+   "end": "2027-01-31",
+   "tag": "descarga",
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Rodaje suave (descarga)",
+      "text": "7-8km suaves RPE 3-4 Semana de descarga, asimilación del trabajo.",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": [
+          7,
+          8
+         ],
+         "unit": "km"
+        },
+        "zone": "suave",
+        "pace": null,
+        "rpe": [
+         3,
+         4
+        ],
+        "note": "Semana de descarga, asimilación del trabajo"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 9,
+   "month": 3,
+   "start": "2027-02-01",
+   "end": "2027-02-07",
+   "tag": null,
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Tirada cómoda",
+      "text": "12km cómodos RPE 4-5",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": 12,
+         "unit": "km"
+        },
+        "zone": "largo",
+        "pace": null,
+        "rpe": [
+         4,
+         5
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 10,
+   "month": 3,
+   "start": "2027-02-08",
+   "end": "2027-02-14",
+   "tag": null,
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Tirada cómoda",
+      "text": "14km cómodos RPE 6-7 Si es necesario hacer pausas caminando",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": 14,
+         "unit": "km"
+        },
+        "zone": "largo",
+        "pace": null,
+        "rpe": [
+         6,
+         7
+        ],
+        "note": "Si es necesario, hacer pausas caminando"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 11,
+   "month": 3,
+   "start": "2027-02-15",
+   "end": "2027-02-21",
+   "tag": null,
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Tirada más larga",
+      "text": "15km RPE 7 Tirada más larga pre-carrera",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": 15,
+         "unit": "km"
+        },
+        "zone": "largo",
+        "pace": null,
+        "rpe": [
+         7,
+         7
+        ],
+        "note": "Tirada más larga pre-carrera"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 12,
+   "month": 3,
+   "start": "2027-02-22",
+   "end": "2027-02-28",
+   "tag": "descarga",
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Rodaje suave (descarga)",
+      "text": "7-8km suaves RPE 3-4 Semana de descarga, asimilación del trabajo.",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": [
+          7,
+          8
+         ],
+         "unit": "km"
+        },
+        "zone": "suave",
+        "pace": null,
+        "rpe": [
+         3,
+         4
+        ],
+        "note": "Semana de descarga, asimilación del trabajo"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 13,
+   "month": 4,
+   "start": "2027-03-01",
+   "end": "2027-03-07",
+   "tag": "afinamiento",
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "tirada",
+      "subtype": "tirada",
+      "title": "Rodaje muy cómodo",
+      "text": "8km muy cómodos RPE 3-4 Reducir carga y acabar con buenas sensaciones.",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": 8,
+         "unit": "km"
+        },
+        "zone": "suave",
+        "pace": null,
+        "rpe": [
+         3,
+         4
+        ],
+        "note": "Reducir carga y acabar con buenas sensaciones"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "n": 14,
+   "month": 4,
+   "start": "2027-03-08",
+   "end": "2027-03-14",
+   "tag": "carrera",
+   "plans": {
+    "1d": [
+     {
+      "day": 1,
+      "type": "carrera",
+      "subtype": "carrera",
+      "title": "Media Maratón de Zaragoza",
+      "text": "Semana de la carrera. Salida conservadora, ritmo estable y ajustar según sensaciones.",
+      "blocks": [
+       {
+        "kind": "run",
+        "dur": {
+         "value": 21.1,
+         "unit": "km"
+        },
+        "zone": "largo",
+        "pace": null,
+        "rpe": [
+         5,
+         7
+        ],
+        "note": "Salida conservadora, ritmo estable y ajustar según sensaciones"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
